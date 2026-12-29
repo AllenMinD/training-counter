@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { day, initial, removeLegacyDemo, total, sum, change } = require('./counter')
+const { day, initial, removeLegacyDemo, total, sum, change, period, summarize } = require('./counter')
 
 test('新片段从零开始，连续点击不会得到负数', () => {
   const part = { days: {} }
@@ -56,4 +56,39 @@ test('原先选中示例时自动切换到第一个个人项目', () => {
   const state = { active: 1, projects: [project, { demo: true }] }
   removeLegacyDemo(state)
   assert.equal(state.projects[state.active], project)
+})
+
+const practice = { parts: [
+  { days: { '2023-12-31': 3, '2024-01-01': 2, '2024-02-29': 4, '2024-12-31': 1 } },
+  { days: { '2024-02-01': 5, '2024-02-29': 6, '2025-01-01': 8 } }
+] }
+
+test('近七天包含今天，跨年补零并排除第八天', () => {
+  const range = period('week', 0, new Date(2024, 0, 6))
+  assert.deepEqual(summarize(practice, range).counts, [3, 2, 0, 0, 0, 0, 0])
+  assert.equal(summarize(practice, period('week', 0, new Date(2024, 0, 7))).total, 2)
+})
+
+test('三月末回看闰年二月，日期对齐星期，按片段汇总', () => {
+  const range = period('month', -1, new Date(2024, 2, 31))
+  assert.equal(range.weekday, 3)
+  assert.equal(range.keys.length, 29)
+  const result = summarize(practice, range)
+  assert.equal(result.counts[0], 5)
+  assert.equal(result.counts[28], 10)
+  assert.deepEqual(result.parts, [4, 11])
+  assert.equal(result.total, 15)
+  assert.equal(period('month', -1, new Date(2025, 2, 31)).keys.length, 28)
+})
+
+test('按月跨年切换，按年汇总十二个月且隔离相邻年份', () => {
+  const jan = new Date(2025, 0, 31)
+  assert.equal(summarize(practice, period('month', -1, jan)).total, 1)
+  const range = period('year', -1, jan)
+  const result = summarize(practice, range)
+  assert.deepEqual(result.counts, [2, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+  assert.deepEqual(result.parts, [7, 11])
+  assert.equal(result.total, 18)
+  assert.equal(summarize({ parts: [] }, range).total, 0)
+  assert.equal(summarize(practice, period('year', 0, jan)).total, 8)
 })

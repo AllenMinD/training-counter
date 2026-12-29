@@ -115,13 +115,34 @@ output { text-align: center; font-size: 34px; font-weight: 700; min-width: 96px;
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px }
 .chart { padding: 26px 28px }
 .chart h3 { margin-bottom: 24px }
-.comparison { grid-column: 1/-1 }
-.week { display: flex; gap: 4px; height: 208px }
-.day { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: var(--muted) }
+.period-tabs { display: flex; padding: 3px; border-radius: 14px; background: #ebebe7 }
+.period-tabs button { min-width: 88px; color: #63635d; border-radius: 11px }
+.period-tabs [aria-pressed="true"] { color: var(--ink); background: white; box-shadow: 0 1px 4px #241c0f15 }
+.trend-card { grid-column: 1/-1 }
+.trend-header, .period-nav { display: flex; align-items: center; flex-wrap: wrap }
+.trend-header { min-height: 44px; justify-content: space-between; margin-bottom: 18px; gap: 4px }
+.trend-header h3 { margin: 0 }
+.trend-header > span { font-size: 14px; color: var(--muted); white-space: nowrap }
+.trend-header strong { font-size: 24px; margin: 0 3px; color: var(--ink) }
+.period-nav { margin-left: -10px }
+.period-nav h3 { text-align: center; min-width: 7em }
+.prev svg { transform: rotate(90deg) }
+.next svg { transform: rotate(-90deg) }
+.period-nav :disabled { opacity: .35 }
+.calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; gap: 8px; font-size: 13px; color: var(--muted) }
+.calendar > span { padding-bottom: 4px }
+.calendar-day { display: grid; gap: 3px; padding: 8px 0; background: linear-gradient(rgb(233 75 40 / var(--fill)),rgb(233 75 40 / var(--fill))), var(--bg); border-radius: 10px }
+.calendar-day span { color: #635952 }
+.calendar-day b { font-size: 17px; color: var(--ink); overflow-wrap: anywhere }
+.calendar-day.current { box-shadow: inset 0 0 0 2px var(--action) }
+.calendar-day.current span { color: #9f3018; font-weight: 650 }
+.trend { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; grid-auto-rows: 208px }
+.annual { grid-template-columns: repeat(12,minmax(0,1fr)) }
+.day { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: var(--muted) }
 .day b { color: var(--ink); font-size: 15px }
-.day div { width: 62%; max-width: 36px; min-height: 2px; background: #ffd1bf; border-radius: 6px 6px 2px 2px }
-.day:last-child { color: var(--red-ink); font-weight: 600 }
-.day:last-child div { background: var(--action) }
+.day div { width: 62%; max-width: 36px; min-height: 2px; height: calc((100% - 58px) * var(--ratio)); background: #ffd1bf; border-radius: 6px 6px 2px 2px }
+.day.current { color: var(--red-ink); font-weight: 600 }
+.day.current div { background: var(--action) }
 .bar-row + .bar-row { margin-top: 18px }
 .bar-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px }
 .bar-heading b { white-space: nowrap }
@@ -206,7 +227,14 @@ input:focus { outline: 2px solid var(--action); outline-offset: -1px }
   output { min-width: 54px; font-size: 26px; padding: 0 5px }
   .charts { grid-template-columns: minmax(0,1fr); gap: 14px }
   .chart { padding: 20px 16px }
-  .week { height: 165px; gap: 0 }
+  .period-tabs button { min-width: 60px; font-size: 14px; padding-inline: 8px }
+  .trend-header { margin-bottom: 12px }
+  .trend-header strong { font-size: 20px }
+  .calendar { gap: 4px; font-size: 12px }
+  .calendar-day { border-radius: 8px; padding: 6px 0 }
+  .calendar-day b { font-size: 15px }
+  .trend { grid-auto-rows: 165px; gap: 0 }
+  .annual { grid-template-columns: repeat(6,minmax(0,1fr)); grid-auto-rows: 120px; row-gap: 16px }
   .day { font-size: 12px }
   .dialog-body { padding: 16px 20px 24px }
   .actions { gap: 8px }
@@ -231,6 +259,8 @@ input:focus { outline: 2px solid var(--action); outline-offset: -1px }
   .more { width: 32px }
 }
 @media (max-width: 355px) {
+  .period-tabs button { min-width: 54px; padding-inline: 6px }
+  .period-nav h3 { min-width: 6em; font-size: 14px }
   .tone, .danger svg { display: none }
   .art { width: 80%; right: -9% }
   #summary { width: 62% }

@@ -11,6 +11,8 @@
   const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`
   const mark = tone => `<span class="tone tone-${tone}">${icon('note' + tone)}</span>`
   const current = () => state.projects[state.active]
+  const periods = { week: '近 7 天', month: '按月', year: '按年' }
+  let mode = 'week', offset = 0
   let state, page = 'practice', today = day(), readError = false
 
   function warning(message) {
@@ -114,29 +116,69 @@
       </div>`).join('')
   }
 
+  function timeline(range, counts) {
+    const peak = Math.max(1, ...counts)
+    if (range.mode === 'month') {
+      return `<div class="calendar">
+        ${[...'一二三四五六日'].map(d => `<span>周${d}</span>`).join('')}
+        ${range.keys.map((date, i) => {
+          const count = counts[i]
+          const fill = count ? 0.08 + 0.25 * count / peak : 0
+          return `<div class="calendar-day ${date === today ? 'current' : ''}"
+            style="${i === 0 ? 'grid-column:' + (range.weekday + 1) + ';' : ''}--fill:${fill}">
+            <span>${i + 1}日</span><b>${date > today ? '–' : count}</b>
+          </div>`
+        }).join('')}
+      </div>`
+    }
+
+    const annual = range.mode === 'year'
+    const currentKey = annual ? today.slice(0, 7) : today
+    return `<div class="trend ${annual ? 'annual' : ''}">
+      ${range.keys.map((key, i) => {
+        const label = annual ? (i + 1) + '月' : key === today ? '今天' : key.slice(5).replace('-', '/')
+        return `<div class="day ${key === currentKey ? 'current' : ''}">
+          <b>${key > currentKey ? '–' : counts[i]}</b>
+          <div style="--ratio:${counts[i] / peak}"></div><span>${label}</span>
+        </div>`
+      }).join('')}
+    </div>`
+  }
+
   function stats(project) {
-    const week = Array.from({ length: 7 }, (_, i) => {
-      const date = day(i - 6)
-      return { label: i === 6 ? '今天' : date.slice(5).replace('-', '/'), count: sum(project, date) }
-    })
-    const peak = Math.max(1, ...week.map(d => d.count))
-    return `<div class="toolbar"><h2>练习统计</h2></div>
+    const range = Counter.period(mode, offset)
+    const summaries = state.projects.map(p => Counter.summarize(p, range))
+    const selected = summaries[state.active]
+    const unit = mode === 'month' ? '月' : '年'
+    const controls = mode === 'week' ? '<h3>每日练习次数</h3>' : `
+      <div class="period-nav">
+        <button class="btn icon-btn prev" data-action="previous" aria-label="上一${unit}">${icon('down')}</button>
+        <h3>${range.label}</h3>
+        <button class="btn icon-btn next" data-action="next" aria-label="下一${unit}" ${offset === 0 ? 'disabled' : ''}>${icon('down')}</button>
+      </div>`
+    return `<div class="toolbar stats-toolbar">
+        <h2>练习统计</h2>
+        <div class="period-tabs" role="group" aria-label="统计周期">
+          ${Object.entries(periods).map(([key, label]) =>
+            `<button class="btn" data-period="${key}" aria-pressed="${mode === key}">${label}</button>`).join('')}
+        </div>
+      </div>
       <div class="charts">
-        <section class="chart">
-          <h3>近 7 天练习次数</h3>
-          <div class="week">
-            ${week.map(d => `<div class="day"><b>${d.count}</b>
-              <div style="height:${d.count / peak * 75}%"></div><span>${d.label}</span></div>`).join('')}
+        <section class="chart trend-card">
+          <div class="trend-header" aria-live="polite">
+            ${controls}
+            <span>共 <strong>${selected.total}</strong> 次</span>
           </div>
+          ${timeline(range, selected.counts)}
         </section>
         <section class="chart">
-          <h3>片段累计次数</h3>
-          ${bars(project.parts.map(p => ({ label: p.name, count: total(p), tone: p.tone }))) ||
+          <h3>各片段练习次数</h3>
+          ${bars(project.parts.map((p, i) => ({ label: p.name, count: selected.parts[i], tone: p.tone }))) ||
             '<p class="blank">在练习页添加片段后，即可查看统计。</p>'}
         </section>
         <section class="chart comparison">
-          <h3>各项目累计次数</h3>
-          ${bars(state.projects.map(p => ({ label: p.name, count: sum(p), tone: 0 })))}
+          <h3>各项目练习次数</h3>
+          ${bars(state.projects.map((p, i) => ({ label: p.name, count: summaries[i].total, tone: 0 })))}
         </section>
       </div>`
   }
@@ -239,6 +281,23 @@
       page = button.dataset.page
       render()
       window.scrollTo(0, 0)
+      return
+    }
+    const { period, action } = button.dataset
+    if (period || action === 'previous' || action === 'next') {
+      if (period) {
+        mode = period
+        offset = 0
+      } else {
+        offset = Math.min(0, offset + (action === 'previous' ? -1 : 1))
+      }
+      const keyboard = event.detail === 0
+      render()
+      if (keyboard) {
+        const selector = period ? '[aria-pressed="true"]' : '[data-action="' + action + '"]:enabled'
+        const target = $(selector) || $('.prev')
+        target.focus({ preventScroll: true })
+      }
       return
     }
     const row = button.closest('[data-index]')
