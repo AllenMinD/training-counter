@@ -70,7 +70,6 @@ main { padding-block: 32px max(48px,env(safe-area-inset-bottom)) }
 }
 #summary { min-width: 0; width: 49% }
 .eyebrow { display: flex; gap: 10px; align-items: center; color: #696254; font-size: 15px; font-weight: 500 }
-.demo { display: inline-block; font-size: 12px; line-height: 19px; background: #67522f12; padding: 0 7px; color: #726756; border-radius: 6px; vertical-align: middle; font-weight: 500 }
 h1, .switch { font-size: 38px; line-height: 1.3; font-weight: 650; letter-spacing: -.03em; margin: 8px 0 24px }
 .switch { margin: 0; gap: 14px; max-width: 100%; text-align: left; letter-spacing: inherit }
 .switch span, .part-name, .select-project span, .bar-heading span, .confirm { overflow-wrap: anywhere }
@@ -181,7 +180,6 @@ input:focus { outline: 2px solid var(--action); outline-offset: -1px }
   .art { width: min(88%,390px); right: -9% ; -webkit-mask-image: linear-gradient(90deg, transparent 28%, black 46%); mask-image: linear-gradient(90deg, transparent 28%, black 46%) }
   #summary { width: 55% }
   .eyebrow { font-size: 13px; gap: 6px }
-  .demo { font-size: 11px; padding: 0 5px; line-height: 18px }
   h1 { font-size: clamp(23px, 6.5vw, 30px); margin: 4px 0 16px }
   .switch { gap: 5px }
   .switch svg { width: 19px; height: 19px }

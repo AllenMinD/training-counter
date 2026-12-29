@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { day, total, sum, change } = require('./counter')
+const { day, initial, removeLegacyDemo, total, sum, change } = require('./counter')
 
 test('新片段从零开始，连续点击不会得到负数', () => {
   const part = { days: {} }
@@ -31,4 +31,29 @@ test('项目按片段汇总，减号先撤销最近一次', () => {
 test('本地日期覆盖跨年和闰日', () => {
   assert.equal(day(-1, new Date(2026, 0, 1, 0, 30)), '2025-12-31')
   assert.equal(day(-1, new Date(2024, 2, 1)), '2024-02-29')
+})
+
+test('首次打开和旧版只有示例时都显示空项目列表', () => {
+  const state = { active: 0, projects: [{ demo: true, parts: [] }] }
+  assert.deepEqual(initial(), { active: 0, projects: [] })
+  assert.equal(removeLegacyDemo(state), true)
+  assert.deepEqual(state, initial())
+  assert.equal(removeLegacyDemo(state), false)
+})
+
+test('移除旧示例时保留同名个人项目、练习记录和选中项', () => {
+  const personal = { name: '同名曲目', parts: [{ days: { '2026-10-15': 9 } }] }
+  const demo = { name: personal.name, demo: true, parts: [] }
+  const state = { active: 1, projects: [demo, personal] }
+  removeLegacyDemo(state)
+  assert.equal(state.projects.length, 1)
+  assert.equal(state.projects[state.active], personal)
+  assert.equal(sum(personal), 9)
+})
+
+test('原先选中示例时自动切换到第一个个人项目', () => {
+  const project = { name: '练习曲', parts: [] }
+  const state = { active: 1, projects: [project, { demo: true }] }
+  removeLegacyDemo(state)
+  assert.equal(state.projects[state.active], project)
 })

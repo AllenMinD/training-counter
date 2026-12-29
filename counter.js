@@ -7,22 +7,16 @@ const Counter = (() => {
   }
 
   function initial() {
-    const examples = [
-      ['第 1–4 小节', '左手分解和弦', [1, 2, 0, 2, 1, 3, 3]],
-      ['第 5–8 小节', '右手旋律', [0, 0, 1, 1, 2, 2, 2]],
-      ['第 9–12 小节', '双手配合', [2, 1, 1, 3, 1, 2, 5]],
-      ['第 13–16 小节', '踏板衔接', [0, 1, 0, 0, 1, 1, 2]]
-    ]
-    return {
-      active: 0,
-      projects: [{
-        name: '月光奏鸣曲', demo: true,
-        parts: examples.map(([name, note, counts], tone) => ({
-          name, note, tone,
-          days: Object.fromEntries(counts.map((count, i) => [day(i - 6), count]))
-        }))
-      }]
-    }
+    return { active: 0, projects: [] }
+  }
+
+  function removeLegacyDemo(state) {
+    const selected = state.projects[state.active]
+    const projects = state.projects.filter(project => project.demo !== true)
+    if (projects.length === state.projects.length) return false
+    state.projects = projects
+    state.active = Math.max(0, projects.indexOf(selected))
+    return true
   }
 
   function total(part) {
@@ -43,7 +37,7 @@ const Counter = (() => {
     }
   }
 
-  return { day, initial, total, sum, change }
+  return { day, initial, removeLegacyDemo, total, sum, change }
 })()
 
 if (typeof module !== 'undefined') module.exports = Counter

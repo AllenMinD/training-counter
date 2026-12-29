@@ -9,7 +9,6 @@
   const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
   const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`
-  const badge = project => project.demo ? '<span class="demo">示例</span>' : ''
   const mark = tone => `<span class="tone tone-${tone}">${icon('note' + tone)}</span>`
   const current = () => state.projects[state.active]
   let state, page = 'practice', today = day(), readError = false
@@ -23,10 +22,10 @@
     try {
       const raw = localStorage.getItem(key)
       state = raw ? JSON.parse(raw) : initial()
-      if (!raw) save()
+      if (!raw || Counter.removeLegacyDemo(state)) save()
     } catch {
       readError = true
-      state = { active: 0, projects: [] }
+      state = initial()
       warning('无法读取本机数据，新记录仅在本页有效。')
     }
   }
@@ -49,7 +48,7 @@
     })
     const project = current()
     $('#summary').innerHTML = project ? `
-      <div class="eyebrow">当前项目 ${badge(project)}</div>
+      <div class="eyebrow">当前项目</div>
       <h1><button class="btn switch" data-action="projects" aria-label="切换或管理项目，当前为${escape(project.name)}">
         <span>${escape(project.name)}</span>${icon('down')}
       </button></h1>
@@ -121,7 +120,6 @@
       return { label: i === 6 ? '今天' : date.slice(5).replace('-', '/'), count: sum(project, date) }
     })
     const peak = Math.max(1, ...week.map(d => d.count))
-    const comparison = state.projects.filter(p => !p.demo)
     return `<div class="toolbar"><h2>练习统计</h2></div>
       <div class="charts">
         <section class="chart">
@@ -136,10 +134,10 @@
           ${bars(project.parts.map(p => ({ label: p.name, count: total(p), tone: p.tone }))) ||
             '<p class="blank">在练习页添加片段后，即可查看统计。</p>'}
         </section>
-        ${project.demo ? '' : `<section class="chart comparison">
+        <section class="chart comparison">
           <h3>各项目累计次数</h3>
-          ${bars(comparison.map(p => ({ label: p.name, count: sum(p), tone: 0 })))}
-        </section>`}
+          ${bars(state.projects.map(p => ({ label: p.name, count: sum(p), tone: 0 })))}
+        </section>
       </div>`
   }
 
@@ -166,7 +164,7 @@
       <div class="projects">${state.projects.map((p, i) => `
         <div class="project" data-index="${i}">
           <button class="select-project" data-action="select">
-            <span><strong>${escape(p.name)} ${badge(p)}</strong><small>${p.parts.length} 个片段 · ${sum(p)} 次练习</small></span>
+            <span><strong>${escape(p.name)}</strong><small>${p.parts.length} 个片段 · ${sum(p)} 次练习</small></span>
             ${i === state.active ? icon('check') : ''}
           </button>
           <button class="btn icon-btn" data-action="edit-project" aria-label="管理项目 ${escape(p.name)}">${icon('pencil')}</button>
