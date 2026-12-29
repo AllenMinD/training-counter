@@ -1,0 +1,9 @@
+{
+  "name": "training-counter",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "mobile": "node server.js --lan",
+    "test": "node --test counter.test.js"
+  }
+}

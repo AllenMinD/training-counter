@@ -1,0 +1,6 @@
+.DS_Store
+preview/
+.taste-skill/
+node_modules/
+.env
+.env.*
